@@ -1,5 +1,6 @@
 package src.model;
 
-public class RequestType {
-    
+public enum RequestType {
+    ROUTINE,
+    EMERGENCY
 }
