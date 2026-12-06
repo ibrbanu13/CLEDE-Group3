@@ -1,5 +1,8 @@
 package src.model;
 
-public class RequestState {
-    
+public enum RequestState {
+    PENDING,
+    ASSIGNED,
+    COMPLETED,
+    CANCELLED
 }
