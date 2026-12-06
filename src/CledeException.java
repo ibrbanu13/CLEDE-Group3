@@ -1,5 +1,8 @@
 package src;
 
-public class CledeException {
+public class CledeException extends RuntimeException {
+    public CledeException(String message) {
+        super(message);
+    }
     
 }
