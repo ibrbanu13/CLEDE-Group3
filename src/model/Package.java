@@ -15,4 +15,9 @@ public class Package {
     public String getDestination() { return destination; }
     public int getWeight() { return weight; }
     public int getValue() { return value; }
+
+    @Override
+    public String toString() {
+        return id + " -> " + destination + " (Weight: " + weight + ", Value: " + value + ")";
+    }
 }
