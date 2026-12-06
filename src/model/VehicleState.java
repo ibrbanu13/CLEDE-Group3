@@ -1,5 +1,6 @@
 package src.model;
 
-public class VehicleState {
-    
+public enum VehicleState {
+    AVAILABLE,
+    BUSY
 }
