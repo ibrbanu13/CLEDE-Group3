@@ -29,13 +29,19 @@ public class Vehicle {
         };
     }
 
+    public void setState (VehicleState state) {
+        switch (state) {
+            case AVAILABLE -> this.markAvailable();
+            case BUSY -> this.markBusy();
+            default -> throw new CledeException("Invalid vehicle status: " + state);
+        }
+    }
     public void markBusy() {
         if (this.state != VehicleState.AVAILABLE) {
             throw new CledeException("Vehicle " + id + " cannot be marked as busy from state " + this.state + ". It must be in AVAILABLE state to be marked as busy.");
         }
         this.state = VehicleState.BUSY;
     }
-
     public void markAvailable() {
         if (this.state != VehicleState.BUSY) {
             throw new CledeException("Vehicle " + id + " cannot be marked as available from state " + this.state + ". It must be in BUSY state to be marked as available.");
