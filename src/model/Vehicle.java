@@ -1,5 +1,7 @@
 package src.model;
 
+import src.CledeException;
+
 public class Vehicle {
     private String id, location;
     private boolean canRoutine, canEmergency;
@@ -15,7 +17,44 @@ public class Vehicle {
 
     public String getId() { return id; }
     public String getLocation() { return location; }
+    public VehicleState getState() { return state; }
+
     public boolean canRoutine() { return canRoutine; }
     public boolean canEmergency() { return canEmergency; }
-    public VehicleState getState() { return state; }
+    public boolean canDo(RequestType type) {
+        return switch (type) {
+            case ROUTINE -> canRoutine;
+            case EMERGENCY -> canEmergency;
+            default -> false;
+        };
+    }
+
+    public void markBusy() {
+        if (this.state != VehicleState.AVAILABLE) {
+            throw new CledeException("Vehicle " + id + " cannot be marked as busy from state " + this.state + ". It must be in AVAILABLE state to be marked as busy.");
+        }
+        this.state = VehicleState.BUSY;
+    }
+
+    public void markAvailable() {
+        if (this.state != VehicleState.BUSY) {
+            throw new CledeException("Vehicle " + id + " cannot be marked as available from state " + this.state + ". It must be in BUSY state to be marked as available.");
+        }
+        this.state = VehicleState.AVAILABLE;
+    }
+
+    public void moveTo(String newLocation){
+        if(this.state != VehicleState.BUSY){  
+            throw new CledeException("Vehicle " + id + " cannot change location while in state " + this.state + ". It must be in BUSY state to be moved.");
+        }
+        if (newLocation == null || newLocation.trim().isEmpty()) {
+            throw new CledeException("Location cannot be null or empty when moving vehicle " + id + ".");
+        }
+        this.location = newLocation;
+    }
+
+    @Override
+    public String toString() {
+        return id + " at " + location + " (Routine: " + canRoutine + ", Emergency: " + canEmergency + ", State: " + state + ")";
+    }
 }
