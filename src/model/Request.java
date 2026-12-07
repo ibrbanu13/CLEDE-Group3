@@ -55,4 +55,9 @@ public class Request {
         this.state = RequestState.CANCELLED;
         // this.assignedVehicleId = null; -> pending already has it as null broski
     }
+
+    @Override
+    public String toString() {
+        return "Request " + id + " for package " + packageId + " to " + destination + " (Arrival: " + arrivalNumber + ", Urgency: " + urgencyLevel + ", Type: " + type + ", State: " + state + ", Assigned Vehicle: " + (assignedVehicleId != null ? assignedVehicleId : "None") + ")";
+    }
 }
