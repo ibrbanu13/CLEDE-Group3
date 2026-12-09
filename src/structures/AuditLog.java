@@ -34,4 +34,32 @@ public class AuditLog {
     public int size() {
         return size;
     }
+
+        public String[] toLinesOldestFirst() {
+        String[] lines = new String[size];
+        
+        int i = 0;
+        Entry current = head;
+
+        while(current != null){
+            lines[i++] = "#" + current.eventNo + " " + current.text;
+            current = current.next;
+        }
+
+        return lines;
+    }
+
+    public String[] toLinesNewestFirst() {
+        String[] lines = new String[size];
+        
+        int i = 0;
+        Entry current = tail;
+
+        while(current != null){
+            lines[i++] = "#" + current.eventNo + " " + current.text;
+            current = current.prev;
+        }
+
+        return lines;
+    }
 }
