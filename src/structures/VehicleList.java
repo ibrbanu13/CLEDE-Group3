@@ -7,6 +7,18 @@ import src.model.Vehicle;
 import src.model.VehicleState;
 
 public class VehicleList {
+    private static class VehicleNode {
+        Vehicle vehicle;
+        VehicleNode next; // newer vehicle
+        VehicleNode prev; // older vehicle
+
+        VehicleNode(Vehicle vehicle) {
+            this.vehicle = vehicle;
+            this.next = null;
+            this.prev = null;
+        }
+    }
+
     private VehicleNode head;
     private VehicleNode tail;
     private int size;
