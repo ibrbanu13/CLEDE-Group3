@@ -9,8 +9,8 @@ import src.model.VehicleState;
 public class VehicleList {
     private static class VehicleNode {
         Vehicle vehicle;
-        VehicleNode next; // newer vehicle
-        VehicleNode prev; // older vehicle
+        VehicleNode next;
+        VehicleNode prev;
 
         VehicleNode(Vehicle vehicle) {
             this.vehicle = vehicle;
