@@ -29,7 +29,6 @@ public class VehicleList {
         this.size = 0;
     }
 
-    // getters
     public int getSize() { return size; }
 
     public void addVehicle(Vehicle vehicle) {
