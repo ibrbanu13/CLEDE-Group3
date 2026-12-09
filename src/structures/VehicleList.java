@@ -1,5 +1,7 @@
 package src.structures;
 
+import java.util.ArrayList;
+import java.util.List;
 import src.CledeException;
 import src.model.Vehicle;
 import src.model.VehicleState;
@@ -16,13 +18,16 @@ public class VehicleList {
     }
 
     // getters
-    public VehicleNode getHead() { return head; }
-    public VehicleNode getTail() { return tail; }
     public int getSize() { return size; }
 
     public void addVehicle(Vehicle vehicle) {
-        if (vehicle == null || findVehicleById(vehicle.getId()) != null) {
-            throw new CledeException("Invalid or duplicate vehicle ID.");
+        if (vehicle == null) {
+            throw new CledeException("Cannot insert null vehicle into the list.");
+        }
+        if (vehicle.getId() == null || vehicle.getId().isBlank()) throw new CledeException("Vehicle ID must not be blank.");
+
+        if(findVehicleById(vehicle.getId()) != null) {
+            throw new CledeException("Vehicle with ID " + vehicle.getId() + " already exists.");
         }
 
         VehicleNode newNode = new VehicleNode(vehicle);
@@ -72,6 +77,10 @@ public class VehicleList {
         // could you find it though?
         if(current == null) { throw new CledeException("Vehicle not found: " + id); }
 
+        if (current.vehicle.getState() == VehicleState.BUSY) {
+            throw new CledeException("Cannot delete busy vehicle: " + id);
+        }
+
         // is current head?
         if (current.prev != null) { current.prev.next = current.next; } 
         else { head = current.next; }
@@ -87,12 +96,13 @@ public class VehicleList {
         size--;
     }
 
-    public boolean isEmpty() {
-        return size == 0;
+    public List<Vehicle> getAllVehicles() {
+        List<Vehicle> out = new ArrayList<>(size);
+        for (VehicleNode current = head; current != null; current = current.next) out.add(current.vehicle);
+        return out;
     }
 
-
-    public void displayVehicles() {
-        // ...
+    public boolean isEmpty() {
+        return size == 0;
     }
 }
