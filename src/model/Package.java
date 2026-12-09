@@ -16,6 +16,10 @@ public class Package {
     public int getWeight() { return weight; }
     public int getValue() { return value; }
 
+    public int getNumericId(){
+        return Integer.parseInt(id.substring(1));
+    }
+
     @Override
     public String toString() {
         return id + " -> " + destination + " (Weight: " + weight + ", Value: " + value + ")";
