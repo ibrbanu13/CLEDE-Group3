@@ -7,6 +7,7 @@ public class PackageBST {
     protected static class Node {
         Package pack;
         int packId;
+        int height = 1;
         Node left, right;
 
         Node(Package pack){
