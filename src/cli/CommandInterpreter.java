@@ -2,7 +2,6 @@ package src.cli;
 
 import java.util.List;
 import java.util.Scanner;
-
 import src.CledeException;
 import src.dispatch.Dispatcher;
 import src.graph.RouteResult;
@@ -147,6 +146,18 @@ public class CommandInterpreter {
                     logCommand(line);
                     break;
 
+                case "DELETEPKG":
+                    requireArguments(parts, 2);
+
+                    dispatcher.deletePackage(parts[1]);
+
+                    System.out.println(
+                        "Package " + parts[1] + " deleted."
+                    );
+
+                    logCommand(line);
+                    break;
+
                 case "REQUESTS":
                     requireArguments(parts, 1);
                     showRequests();
@@ -238,6 +249,7 @@ public class CommandInterpreter {
         System.out.println("DISPATCH");
         System.out.println("COMPLETE <requestId>");
         System.out.println("CANCEL <requestId>");
+        System.out.println("DELETEPKG <packageId>");
         System.out.println("REQUESTS");
         System.out.println("VEHICLES");
         System.out.println("ROUTE <requestId>");
