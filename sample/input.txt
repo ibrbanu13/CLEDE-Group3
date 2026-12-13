@@ -1,0 +1,31 @@
+# Reference scenario from the project specification
+# Roads: A-B 2, B-C 3, A-C 8, C-D 2, B-D 7
+ADDROAD A B 2
+ADDROAD B C 3
+ADDROAD A C 8
+ADDROAD C D 2
+ADDROAD B D 7
+
+# V1 starts at A and can take both task types
+ADDVEHICLE V1 A BOTH
+
+# P1 has destination C
+ADDPKG P1 C
+
+# R1 refers to P1; E1 arrives after R1 (destination D, urgency 5)
+ROUTINE R1 P1 C
+EMERGENCY E1 D 5
+
+# First DISPATCH must assign E1 to V1
+DISPATCH
+
+# Expected route A-B-C-D, cost 7 (ROUTE only works while E1 is assigned)
+ROUTE E1
+
+# After COMPLETE: V1 available at D, R1 still pending
+COMPLETE E1
+VEHICLES
+REQUESTS
+
+AUDIT
+EXIT
