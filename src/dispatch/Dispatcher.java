@@ -373,12 +373,29 @@ public class Dispatcher {
         return request;
     }
 
+    
     public void addRoad(String from, String to, int minutes) {
-        if (graph.getVertexIndex(from) == -1) graph.addVertex(from);
-        if (graph.getVertexIndex(to) == -1) graph.addVertex(to);
+
+        if (minutes < 0) {
+            throw new CledeException("Road travel time cannot be negative.");
+        }
+
+        if (graph.getVertexIndex(from) == -1) {
+            graph.addVertex(from);
+        }
+
+        if (graph.getVertexIndex(to) == -1) {
+            graph.addVertex(to);
+        }
+
         graph.addRoad(from, to, minutes);
-        auditLog.append("Road " + from + "-" + to + " added, travel time " + minutes + ".");
+
+        auditLog.append(
+            "Road " + from + "-" + to +
+            " added, travel time " + minutes + "."
+        );
     }
+
 
     public void addVehicle(String id, String location, boolean canRoutine, boolean canEmergency) {
         IdUtil.numericPart(id, 'V', "vehicle");
@@ -391,11 +408,25 @@ public class Dispatcher {
         auditLog.append("Vehicle " + id + " added at " + location + ".");
     }
 
+    
     public void addPackage(String id, String destination, int weight, int value) {
         IdUtil.numericPart(id, 'P', "package");
+
+        if (weight < 0) {
+            throw new CledeException("Package weight must be nonnegative.");
+        }
+
+        if (value < 0) {
+            throw new CledeException("Package value must be nonnegative.");
+        }
+
         packageBST.insert(new Package(id, destination, weight, value));
-        auditLog.append("Package " + id + " added, destination " + destination + ".");
+
+        auditLog.append(
+            "Package " + id + " added, destination " + destination + "."
+        );
     }
+
 
     public RequestRegistry getRegistry() {
         return registry;
