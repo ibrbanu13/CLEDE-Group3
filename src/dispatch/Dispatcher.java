@@ -65,28 +65,17 @@ public class Dispatcher {
             String packageId,
             String destination) {
 
-        if (!packageExists(packageId)) {
-            throw new CledeException(
-                "Package not found: " + packageId
-            );
-        }
-
-        Request request = registry.submitRoutine(
-            requestId,
-            packageId,
-            destination
-        );
-
         if (graph.getVertexIndex(destination) == -1) {
             throw new CledeException("Unknown destination: " + destination);
         }
 
+        if (!packageExists(packageId)) {
+            throw new CledeException("Package not found: " + packageId);
+        }
+
+        Request request = registry.submitRoutine(requestId, packageId, destination);
         routineQueue.enqueue(request);
-
-        auditLog.append(
-            "Routine request " + requestId + " submitted."
-        );
-
+        auditLog.append("Routine request " + requestId + " submitted.");
         return request;
     }
 
@@ -95,23 +84,16 @@ public class Dispatcher {
             String destination,
             int urgencyLevel) {
 
-        Request request = registry.submitEmergency(
-            requestId,
-            destination,
-            urgencyLevel
-        );
-
         if (graph.getVertexIndex(destination) == -1) {
             throw new CledeException("Unknown destination: " + destination);
         }
 
+        Request request = registry.submitEmergency(requestId, destination, urgencyLevel);
         emergencyHeap.insert(request);
-
         auditLog.append(
             "Emergency request " + requestId +
             " submitted with urgency " + urgencyLevel + "."
         );
-
         return request;
     }
 
