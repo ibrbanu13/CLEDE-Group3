@@ -49,7 +49,6 @@ public class RouteResultTests {
         TestUtil.checkEquals("Unreachable result has empty path", 0, unreachable.getPath().size());
     }
 
-    // ---------- helpers ----------
 
     private static ArrayList<String> samplePath() {
 

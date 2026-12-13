@@ -112,7 +112,6 @@ public class RequestTests {
         );
     }
 
-    // ---------- helpers ----------
 
     private static Request routine(String id) {
         return new Request(id, "P1", "C", 1, 0, RequestType.ROUTINE);
