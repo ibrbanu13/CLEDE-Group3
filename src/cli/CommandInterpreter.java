@@ -158,6 +158,37 @@ public class CommandInterpreter {
                     logCommand(line);
                     break;
 
+                case "ADDROAD":
+                    requireArguments(parts, 4);
+                    dispatcher.addRoad(parts[1], parts[2], Integer.parseInt(parts[3]));
+                    System.out.println("Road added: " + parts[1] + "-" + parts[2] + " (" + parts[3] + ")");
+                    logCommand(line);
+                    break;
+
+                case "ADDVEHICLE":
+                    requireArguments(parts, 4);
+                    String kind = parts[3].toUpperCase();
+                    if (!kind.equals("ROUTINE") && !kind.equals("EMERGENCY") && !kind.equals("BOTH")) {
+                        throw new CledeException("Vehicle type must be ROUTINE, EMERGENCY, or BOTH.");
+                    }
+                    dispatcher.addVehicle(parts[1], parts[2],
+                        kind.equals("ROUTINE") || kind.equals("BOTH"),
+                        kind.equals("EMERGENCY") || kind.equals("BOTH"));
+                    System.out.println("Vehicle added: " + parts[1] + " at " + parts[2]);
+                    logCommand(line);
+                    break;
+
+                case "ADDPKG":
+                    if (parts.length != 3 && parts.length != 5) {
+                        throw new CledeException("Usage: ADDPKG <id> <destination> [<weight> <value>]");
+                    }
+                    int weight = parts.length == 5 ? Integer.parseInt(parts[3]) : 1;
+                    int value = parts.length == 5 ? Integer.parseInt(parts[4]) : 1;
+                    dispatcher.addPackage(parts[1], parts[2], weight, value);
+                    System.out.println("Package added: " + parts[1] + " -> " + parts[2]);
+                    logCommand(line);
+                    break;
+
                 case "REQUESTS":
                     requireArguments(parts, 1);
                     showRequests();
@@ -243,19 +274,29 @@ public class CommandInterpreter {
 
         System.out.println("\nAvailable commands:");
         System.out.println("------------------------------------");
-        System.out.println("HELP");
-        System.out.println("ROUTINE <requestId> <packageId> <destination>");
-        System.out.println("EMERGENCY <requestId> <destination> <urgency 1-5>");
-        System.out.println("DISPATCH");
-        System.out.println("COMPLETE <requestId>");
-        System.out.println("CANCEL <requestId>");
-        System.out.println("DELETEPKG <packageId>");
-        System.out.println("REQUESTS");
-        System.out.println("VEHICLES");
-        System.out.println("ROUTE <requestId>");
-        System.out.println("MAP");
-        System.out.println("AUDIT");
-        System.out.println("EXIT");
+        System.out.println("Setup:");
+        System.out.println("  ADDROAD <from> <to> <minutes>");
+        System.out.println("  ADDVEHICLE <vehicleId> <location> <ROUTINE|EMERGENCY|BOTH>");
+        System.out.println("  ADDPKG <packageId> <destination> [<weight> <value>]");
+        System.out.println("  DELETEPKG <packageId>");
+        System.out.println();
+        System.out.println("Requests:");
+        System.out.println("  ROUTINE <requestId> <packageId> <destination>");
+        System.out.println("  EMERGENCY <requestId> <destination> <urgency 1-5>");
+        System.out.println("  DISPATCH");
+        System.out.println("  COMPLETE <requestId>");
+        System.out.println("  CANCEL <requestId>");
+        System.out.println();
+        System.out.println("Inspection:");
+        System.out.println("  REQUESTS");
+        System.out.println("  VEHICLES");
+        System.out.println("  ROUTE <requestId>");
+        System.out.println("  MAP");
+        System.out.println("  AUDIT");
+        System.out.println();
+        System.out.println("Other:");
+        System.out.println("  HELP");
+        System.out.println("  EXIT (or QUIT)");
         System.out.println("------------------------------------");
     }
 
