@@ -1,6 +1,7 @@
 package src.model;
 
 import src.CledeException;
+import src.IdUtil;
 
 public class Vehicle {
     private String id, location;
@@ -57,6 +58,10 @@ public class Vehicle {
             throw new CledeException("Location cannot be null or empty when moving vehicle " + id + ".");
         }
         this.location = newLocation;
+    }
+
+    public int getNumericId() {
+        return IdUtil.numericPart(id, 'V', "vehicle");
     }
 
     @Override
