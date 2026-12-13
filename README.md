@@ -14,44 +14,45 @@ Java 17 (JDK 17 or newer).
 
 ## Build and run
 
-Run from the project root (the folder that contains `src` and `test`).
+Run from the project root (the folder that contains `src`, `test`, and `sample`).
+
+### Build
 
 **Windows (PowerShell)**
 ```powershell
 javac -d out (Get-ChildItem -Recurse -Filter *.java -Path src, test).FullName
-java -cp out src.Main
 ```
 
 **macOS / Linux**
 ```bash
 javac -d out $(find src test -name "*.java")
+```
+
+### Running the Engine
+
+#### No sample input
+
+Starts the interactive prompt (`CLEDE>`). The system starts empty, so create the map, vehicles and packages with commands first (type `HELP` to list them).
+
+**Windows (Powershell)**
+```powershell
 java -cp out src.Main
 ```
 
-## Command syntax
+**macOS / Linux**
+```bash
+java -cp out src.Main
+```
 
-Commands are case-insensitive; arguments are separated by spaces.
+#### With sample input
 
-| Command | Description |
-|---|---|
-| `HELP` | List all commands |
-| `ROUTINE <requestId> <packageId> <destination>` | Submit a routine request for an existing package |
-| `EMERGENCY <requestId> <destination> <urgency>` | Submit an emergency request (urgency 1–5) |
-| `DISPATCH` | Assign the next serviceable request to the best available vehicle |
-| `COMPLETE <requestId>` | Complete an assigned request |
-| `CANCEL <requestId>` | Cancel a pending request |
-| `DELETEPKG <packageId>` | Delete a package (refused if a pending or assigned request uses it) |
-| `REQUESTS` | Show all requests |
-| `VEHICLES` | Show all vehicles |
-| `ROUTE <requestId>` | Show the route and cost for an assigned request |
-| `MAP` | Show the campus map |
-| `AUDIT` | Show the audit log |
-| `EXIT` / `QUIT` | Close the application |
+Pass a command file as the first argument. The program runs every command in the file, printing each one before its result, then exits. Blank lines and lines starting with `#` are ignored.
 
-## Claimed bonuses
+```bash
+java -cp out src.Main sample/input.txt
+```
 
-- **B-1 – AVL package index** (`src/structures/PackageAVL.java`)
-- **B-3 – 0/1 package loading** (`src/algo/PackageLoader.java`)
+Replace `sample/input.txt` with `sample/bonus.txt` to run the sample for the demonstration of commands related to bonus tasks.
 
 ## Running the tests
 
@@ -60,6 +61,47 @@ After building (see above):
 java -cp out test.TestRunner
 ```
 Each check prints `PASS` or `FAIL`, followed by a summary of passed and failed checks.
+
+## Command syntax
+
+Commands are case-insensitive; arguments are separated by spaces. IDs and building names are case-sensitive and cannot contain spaces.
+
+| Command | Description |
+|---|---|
+| **Setup** | |
+| `ADDROAD <from> <to> <minutes>` | Add a two-way road. Missing buildings are created automatically; the travel time must be non-negative |
+| `ADDVEHICLE <vehicleId> <location> <ROUTINE\|EMERGENCY\|BOTH>` | Register a vehicle at an existing building, with the task types it can take |
+| `ADDPKG <packageId> <destination> [<weight> <value>]` | Add a package. Weight and value are optional and default to 1 |
+| `DELETEPKG <packageId>` | Delete a package (refused if a pending or assigned request uses it) |
+| **Requests** | |
+| `ROUTINE <requestId> <packageId> <destination>` | Submit a routine request for an existing package |
+| `EMERGENCY <requestId> <destination> <urgency>` | Submit an emergency request (urgency 1–5) |
+| `DISPATCH` | Assign the next serviceable request to the best available vehicle |
+| `COMPLETE <requestId>` | Complete an assigned request |
+| `CANCEL <requestId>` | Cancel a pending request |
+| **Inspection** | |
+| `REQUESTS` | Show all requests |
+| `VEHICLES` | Show all vehicles |
+| `ROUTE <requestId>` | Show the route and cost for an assigned request |
+| `MAP` | Show the campus map |
+| `AUDIT` | Show the audit log |
+| **Bonus Demonstration** | |
+| `LOAD <capacity> [<packageId> ...]` | 0/1 package loading, B-3; with no IDs it uses every package in the index |
+| `AVLDEMO [<n> ...]` | AVL rotations, B-1; positive numbers insert, negative numbers delete, no arguments runs the built-in cases |
+| **Other** | |
+| `HELP` | List all commands |
+| `EXIT` / `QUIT` | Close the application |
+
+## Claimed bonuses
+
+- **B-1 – AVL package index** (`src/structures/PackageAVL.java`)
+- **B-3 – 0/1 package loading** (`src/algo/PackageLoader.java`)
+
+### Notes
+
+1. Loader's tie rule: a package is taken only if it strictly improves the total value, so on equal value the earlier package wins
+2. LOAD is a standalone calculation and doesn't assign or remove packages
+3. AVLDEMO uses its own temporary tree
 
 ## Lookup approach
 
