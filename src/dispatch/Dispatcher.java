@@ -5,6 +5,7 @@ import java.util.List;
 import src.CledeException;
 import src.IdUtil;
 import src.algo.Dijkstra;
+import src.algo.PackageLoader;
 import src.graph.CampusGraph;
 import src.graph.RouteResult;
 import src.model.Package;
@@ -140,6 +141,43 @@ public class Dispatcher {
         }
         packageBST.delete(IdUtil.numericPart(packageId, 'P', "package"));
         auditLog.append("Package " + packageId + " deleted.");
+    }
+
+    public PackageLoader.Result loadVan(int capacity, String[] packageIds) {
+        Package[] items;
+
+        if (packageIds.length == 0) {
+            items = packageBST.toArray();
+        } else {
+            items = new Package[packageIds.length];
+            for (int i = 0; i < packageIds.length; i++) {
+                String id = packageIds[i];
+                if (!packageExists(id)) {
+                    throw new CledeException("Package not found: " + id);
+                }
+                for (int j = 0; j < i; j++) {
+                    if (packageIds[j].equals(id)) {
+                        throw new CledeException("Package listed twice: " + id);
+                    }
+                }
+                items[i] = packageBST.find(IdUtil.numericPart(id, 'P', "package"));
+            }
+        }
+
+        PackageLoader.Result result = PackageLoader.load(items, capacity);
+
+        StringBuilder chosen = new StringBuilder();
+        for (Package p : result.getChosen()) {
+            if (chosen.length() > 0) chosen.append(", ");
+            chosen.append(p.getId());
+        }
+        auditLog.append(
+            "Van loaded: capacity " + capacity +
+            ", value " + result.getTotalValue() +
+            ", weight " + result.getTotalWeight() +
+            ", packages [" + chosen + "].");
+
+        return result;
     }
 
     private VehicleChoice findBestVehicle(Request request) {
