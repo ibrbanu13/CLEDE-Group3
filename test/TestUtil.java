@@ -8,6 +8,14 @@ public class TestUtil {
     public static int passed = 0;
     public static int failed = 0;
 
+    public static void suite(String name, Runnable suite) {
+    try {
+        suite.run();
+    } catch (Throwable t) {
+        failed++;
+        System.out.println("FAIL  " + name + " crashed: " + t);
+    }
+}
     // ---------- assertions ----------
 
     public static void check(String name, boolean condition) {
