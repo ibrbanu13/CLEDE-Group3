@@ -1,5 +1,7 @@
 package src.model;
 
+import src.IdUtil;
+
 public class Package {
     private String id, destination;
     private int weight, value;
@@ -16,8 +18,8 @@ public class Package {
     public int getWeight() { return weight; }
     public int getValue() { return value; }
 
-    public int getNumericId(){
-        return Integer.parseInt(id.substring(1));
+    public int getNumericId() {
+        return IdUtil.numericPart(id, 'P', "package");
     }
 
     @Override
