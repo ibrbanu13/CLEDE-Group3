@@ -7,6 +7,9 @@ import src.dispatch.Dispatcher;
 import src.graph.RouteResult;
 import src.model.Request;
 import src.model.Vehicle;
+import java.util.Arrays;
+import src.algo.PackageLoader;
+import src.model.Package;
 
 public class CommandInterpreter {
 
@@ -189,6 +192,23 @@ public class CommandInterpreter {
                     logCommand(line);
                     break;
 
+                case "LOAD": {
+                    if (parts.length < 2) {
+                        throw new CledeException("Usage: LOAD <capacity> [<packageId> ...]");
+                    }
+                    int capacity = Integer.parseInt(parts[1]);
+                    String[] ids = Arrays.copyOfRange(parts, 2, parts.length);
+                    showLoad(dispatcher.loadVan(capacity, ids), capacity);
+                    logCommand(line);
+                    break;
+                }
+
+                case "AVLDEMO": {
+                    AvlDemo.run(Arrays.copyOfRange(parts, 1, parts.length));
+                    logCommand(line);
+                    break;
+                }
+
                 case "REQUESTS":
                     requireArguments(parts, 1);
                     showRequests();
@@ -294,6 +314,10 @@ public class CommandInterpreter {
         System.out.println("  MAP");
         System.out.println("  AUDIT");
         System.out.println();
+        System.out.println("Bonus demonstrations:");
+        System.out.println("  LOAD <capacity> [<packageId> ...]");
+        System.out.println("  AVLDEMO [<n> ...]");
+        System.out.println();
         System.out.println("Other:");
         System.out.println("  HELP");
         System.out.println("  EXIT (or QUIT)");
@@ -358,6 +382,22 @@ public class CommandInterpreter {
         for (String entry : entries) {
             System.out.println(entry);
         }
+    }
+
+    private void showLoad(PackageLoader.Result result, int capacity) {
+
+        System.out.println("\nVan loading (capacity " + capacity + "):");
+
+        if (result.getChosen().length == 0) {
+            System.out.println("No package selected.");
+        }
+
+        for (Package pack : result.getChosen()) {
+            System.out.println("  " + pack);
+        }
+
+        System.out.println("Total weight: " + result.getTotalWeight() + " / " + capacity);
+        System.out.println("Total value: " + result.getTotalValue());
     }
 
     private void logCommand(String command) {
