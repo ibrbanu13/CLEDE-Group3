@@ -3,7 +3,7 @@ package test;
 public class TestRunner {
     public static void main(String[] args) {
 
-        // Member A — IDs, packages, vehicles, audit log
+        // IDs, packages, vehicles, audit log
         TestUtil.suite("IDs", IdTests::run);
         TestUtil.suite("Package BST", PackageBSTTests::run);
         TestUtil.suite("Package AVL", PackageAVLTests::run);
@@ -15,14 +15,14 @@ public class TestRunner {
         TestUtil.suite("Request", RequestTests::run);
         TestUtil.suite("Vehicle", VehicleTests::run);
 
-        // Member B — Queue, Heap, Graph, Dijkstra
+        // Queue, Heap, Graph, Dijkstra
         TestUtil.suite("Request Queue", RequestQueueTests::run);
         TestUtil.suite("Emergency Heap", EmergencyHeapTests::run);
         TestUtil.suite("Campus Graph", CampusGraphTests::run);
         TestUtil.suite("Dijkstra", DijkstraTests::run);
         TestUtil.suite("Route Result", RouteResultTests::run);
 
-        // Member C — Registry, Dispatcher, Command Interface
+        // Registry, Dispatcher, Command Interface
         TestUtil.suite("Request Registry", RequestRegistryTests::run);
         TestUtil.suite("Dispatcher", DispatcherTests::run);
         TestUtil.suite("Command Interpreter", CommandInterpreterTests::run);
