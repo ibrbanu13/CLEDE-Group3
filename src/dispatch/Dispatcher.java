@@ -76,6 +76,10 @@ public class Dispatcher {
             destination
         );
 
+        if (graph.getVertexIndex(destination) == -1) {
+            throw new CledeException("Unknown destination: " + destination);
+        }
+
         routineQueue.enqueue(request);
 
         auditLog.append(
@@ -95,6 +99,10 @@ public class Dispatcher {
             destination,
             urgencyLevel
         );
+
+        if (graph.getVertexIndex(destination) == -1) {
+            throw new CledeException("Unknown destination: " + destination);
+        }
 
         emergencyHeap.insert(request);
 
@@ -343,6 +351,30 @@ public class Dispatcher {
         }
 
         return request;
+    }
+
+    public void addRoad(String from, String to, int minutes) {
+        if (graph.getVertexIndex(from) == -1) graph.addVertex(from);
+        if (graph.getVertexIndex(to) == -1) graph.addVertex(to);
+        graph.addRoad(from, to, minutes);
+        auditLog.append("Road " + from + "-" + to + " added, travel time " + minutes + ".");
+    }
+
+    public void addVehicle(String id, String location, boolean canRoutine, boolean canEmergency) {
+        IdUtil.numericPart(id, 'V', "vehicle");
+
+        if (graph.getVertexIndex(location) == -1) {
+            throw new CledeException("Unknown location: " + location);
+        }
+
+        vehicleList.addVehicle(new Vehicle(id, location, canRoutine, canEmergency));
+        auditLog.append("Vehicle " + id + " added at " + location + ".");
+    }
+
+    public void addPackage(String id, String destination, int weight, int value) {
+        IdUtil.numericPart(id, 'P', "package");
+        packageBST.insert(new Package(id, destination, weight, value));
+        auditLog.append("Package " + id + " added, destination " + destination + ".");
     }
 
     public RequestRegistry getRegistry() {
