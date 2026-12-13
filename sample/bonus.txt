@@ -1,0 +1,12 @@
+# B-3: 0/1 package loading (classic knapsack example, optimum 220)
+ADDPKG P1 A 10 60
+ADDPKG P2 A 20 100
+ADDPKG P3 A 30 120
+LOAD 50
+LOAD 50 P1 P2
+LOAD 5
+
+# B-1: AVL rotations and balance
+AVLDEMO
+AVLDEMO 10 20 30 40 50 25
+AUDIT
