@@ -3,6 +3,7 @@ package src.dispatch;
 
 import java.util.List;
 import src.CledeException;
+import src.IdUtil;
 import src.algo.Dijkstra;
 import src.graph.CampusGraph;
 import src.graph.RouteResult;
@@ -106,19 +107,19 @@ public class Dispatcher {
     }
 
     private boolean packageExists(String packageId) {
-
         if (packageId == null) {
             return false;
         }
 
-        for (Package pack : packageBST.toArray()) {
-
-            if (pack.getId().equals(packageId)) {
-                return true;
-            }
+        int numericId;
+        try {
+            numericId = IdUtil.numericPart(packageId, 'P', "package");
+        } catch (CledeException e) {
+            return false;
         }
 
-        return false;
+        Package found = packageBST.find(numericId);
+        return found != null && found.getId().equals(packageId);
     }
 
     private VehicleChoice findBestVehicle(Request request) {
