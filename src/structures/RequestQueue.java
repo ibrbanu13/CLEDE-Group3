@@ -1,4 +1,3 @@
-
 package src.structures;
 
 import src.CledeException;
