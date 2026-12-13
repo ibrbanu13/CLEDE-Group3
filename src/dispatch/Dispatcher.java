@@ -122,6 +122,18 @@ public class Dispatcher {
         return found != null && found.getId().equals(packageId);
     }
 
+    public void deletePackage(String packageId) {
+        if (!packageExists(packageId)) {
+            throw new CledeException("Package not found: " + packageId);
+        }
+        if (registry.isPackageReferenced(packageId)) {
+            throw new CledeException(
+                "Cannot delete " + packageId + ": referenced by a pending or assigned request.");
+        }
+        packageBST.delete(IdUtil.numericPart(packageId, 'P', "package"));
+        auditLog.append("Package " + packageId + " deleted.");
+    }
+
     private VehicleChoice findBestVehicle(Request request) {
 
         VehicleChoice bestChoice = null;
