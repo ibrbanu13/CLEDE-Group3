@@ -2,7 +2,6 @@
 package src.dispatch;
 
 import java.util.List;
-
 import src.CledeException;
 import src.algo.Dijkstra;
 import src.graph.CampusGraph;
@@ -152,9 +151,7 @@ public class Dispatcher {
             if (bestChoice == null ||
                 cost < bestChoice.route.getTotalCost() ||
                 (cost == bestChoice.route.getTotalCost() &&
-                 vehicle.getId().compareTo(
-                     bestChoice.vehicle.getId()
-                 ) < 0)) {
+                 vehicle.getNumericId() < bestChoice.vehicle.getNumericId())) {
 
                 bestChoice = new VehicleChoice(vehicle, route);
             }
