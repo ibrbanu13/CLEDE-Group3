@@ -1,5 +1,371 @@
+
 package src.dispatch;
 
+import java.util.List;
+
+import src.CledeException;
+import src.algo.Dijkstra;
+import src.graph.CampusGraph;
+import src.graph.RouteResult;
+import src.model.Package;
+import src.model.Request;
+import src.model.RequestState;
+import src.model.RequestType;
+import src.model.Vehicle;
+import src.model.VehicleState;
+import src.structures.AuditLog;
+import src.structures.EmergencyHeap;
+import src.structures.PackageBST;
+import src.structures.RequestQueue;
+import src.structures.VehicleList;
+
 public class Dispatcher {
-    
+
+    private final RequestRegistry registry;
+    private final RequestQueue routineQueue;
+    private final EmergencyHeap emergencyHeap;
+    private final VehicleList vehicleList;
+    private final PackageBST packageBST;
+    private final CampusGraph graph;
+    private final Dijkstra dijkstra;
+    private final AuditLog auditLog;
+
+    public Dispatcher(
+            RequestRegistry registry,
+            RequestQueue routineQueue,
+            EmergencyHeap emergencyHeap,
+            VehicleList vehicleList,
+            PackageBST packageBST,
+            CampusGraph graph,
+            AuditLog auditLog) {
+
+        if (registry == null || routineQueue == null ||
+            emergencyHeap == null || vehicleList == null ||
+            packageBST == null || graph == null || auditLog == null) {
+
+            throw new CledeException(
+                "Dispatcher dependencies cannot be null."
+            );
+        }
+
+        this.registry = registry;
+        this.routineQueue = routineQueue;
+        this.emergencyHeap = emergencyHeap;
+        this.vehicleList = vehicleList;
+        this.packageBST = packageBST;
+        this.graph = graph;
+        this.auditLog = auditLog;
+
+        this.dijkstra = new Dijkstra(graph);
+    }
+
+    public Request submitRoutineRequest(
+            String requestId,
+            String packageId,
+            String destination) {
+
+        if (!packageExists(packageId)) {
+            throw new CledeException(
+                "Package not found: " + packageId
+            );
+        }
+
+        Request request = registry.submitRoutine(
+            requestId,
+            packageId,
+            destination
+        );
+
+        routineQueue.enqueue(request);
+
+        auditLog.append(
+            "Routine request " + requestId + " submitted."
+        );
+
+        return request;
+    }
+
+    public Request submitEmergencyRequest(
+            String requestId,
+            String destination,
+            int urgencyLevel) {
+
+        Request request = registry.submitEmergency(
+            requestId,
+            destination,
+            urgencyLevel
+        );
+
+        emergencyHeap.insert(request);
+
+        auditLog.append(
+            "Emergency request " + requestId +
+            " submitted with urgency " + urgencyLevel + "."
+        );
+
+        return request;
+    }
+
+    private boolean packageExists(String packageId) {
+
+        if (packageId == null) {
+            return false;
+        }
+
+        for (Package pack : packageBST.toArray()) {
+
+            if (pack.getId().equals(packageId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private VehicleChoice findBestVehicle(Request request) {
+
+        VehicleChoice bestChoice = null;
+
+        List<Vehicle> vehicles = vehicleList.getAllVehicles();
+
+        for (Vehicle vehicle : vehicles) {
+
+            if (vehicle.getState() != VehicleState.AVAILABLE) {
+                continue;
+            }
+
+            if (!vehicle.canDo(request.getType())) {
+                continue;
+            }
+
+            RouteResult route = dijkstra.findShortestPath(
+                vehicle.getLocation(),
+                request.getDestination()
+            );
+
+            if (!route.isReachable()) {
+                continue;
+            }
+
+            int cost = route.getTotalCost();
+
+            if (bestChoice == null ||
+                cost < bestChoice.route.getTotalCost() ||
+                (cost == bestChoice.route.getTotalCost() &&
+                 vehicle.getId().compareTo(
+                     bestChoice.vehicle.getId()
+                 ) < 0)) {
+
+                bestChoice = new VehicleChoice(vehicle, route);
+            }
+        }
+
+        return bestChoice;
+    }
+
+    public Request dispatchNext() {
+
+        for (Request request : emergencyHeap.getOrderedRequests()) {
+
+            VehicleChoice choice = findBestVehicle(request);
+
+            if (choice != null) {
+
+                emergencyHeap.removeById(request.getId());
+
+                assignRequest(request, choice);
+
+                return request;
+            }
+        }
+
+        for (Request request : routineQueue) {
+
+            VehicleChoice choice = findBestVehicle(request);
+
+            if (choice != null) {
+
+                routineQueue.removeById(request.getId());
+
+                assignRequest(request, choice);
+
+                return request;
+            }
+        }
+
+        auditLog.append(
+            "Dispatch attempted, but no pending request could be serviced."
+        );
+
+        return null;
+    }
+
+    private void assignRequest(
+            Request request,
+            VehicleChoice choice) {
+
+        choice.vehicle.markBusy();
+
+        request.markAssigned(choice.vehicle.getId());
+
+        auditLog.append(
+            "Request " + request.getId() +
+            " assigned to vehicle " + choice.vehicle.getId() +
+            ". Route: " + choice.route.getPath() +
+            ", cost: " + choice.route.getTotalCost() + "."
+        );
+    }
+
+    public void completeRequest(String requestId) {
+
+        Request request = requireRequest(requestId);
+
+        if (request.getState() != RequestState.ASSIGNED) {
+            throw new CledeException(
+                "Request " + requestId +
+                " is not currently assigned."
+            );
+        }
+
+        Vehicle vehicle = vehicleList.findVehicleById(
+            request.getAssignedVehicleId()
+        );
+
+        if (vehicle == null) {
+            throw new CledeException(
+                "Assigned vehicle not found: " +
+                request.getAssignedVehicleId()
+            );
+        }
+
+        if (vehicle.getState() != VehicleState.BUSY) {
+            throw new CledeException(
+                "Assigned vehicle is not busy: " + vehicle.getId()
+            );
+        }
+
+        vehicle.moveTo(request.getDestination());
+
+        request.markCompleted();
+
+        vehicle.markAvailable();
+
+        auditLog.append(
+            "Request " + requestId +
+            " completed by vehicle " + vehicle.getId() +
+            ". Vehicle is now at " + vehicle.getLocation() + "."
+        );
+    }
+
+    // Cancel a pending request.
+    public void cancelRequest(String requestId) {
+
+        Request request = requireRequest(requestId);
+
+        if (request.getState() != RequestState.PENDING) {
+            throw new CledeException(
+                "Only pending requests can be cancelled."
+            );
+        }
+
+        boolean removed;
+
+        if (request.getType() == RequestType.ROUTINE) {
+            removed = routineQueue.removeById(requestId);
+        } else {
+            removed = emergencyHeap.removeById(requestId);
+        }
+
+        if (!removed) {
+            throw new CledeException(
+                "Request " + requestId +
+                " was not found in its pending structure."
+            );
+        }
+
+        request.markCancelled();
+
+        auditLog.append(
+            "Request " + requestId + " cancelled."
+        );
+    }
+
+    public RouteResult getRouteForRequest(String requestId) {
+
+        Request request = requireRequest(requestId);
+
+        if (request.getState() != RequestState.ASSIGNED) {
+            throw new CledeException(
+                "Request must be assigned to view its route."
+            );
+        }
+
+        Vehicle vehicle = vehicleList.findVehicleById(
+            request.getAssignedVehicleId()
+        );
+
+        if (vehicle == null) {
+            throw new CledeException(
+                "Assigned vehicle not found."
+            );
+        }
+
+        return dijkstra.findShortestPath(
+            vehicle.getLocation(),
+            request.getDestination()
+        );
+    }
+
+    private Request requireRequest(String requestId) {
+
+        if (requestId == null || requestId.isBlank()) {
+            throw new CledeException(
+                "Request ID cannot be null or empty."
+            );
+        }
+
+        Request request = registry.findById(requestId);
+
+        if (request == null) {
+            throw new CledeException(
+                "Request not found: " + requestId
+            );
+        }
+
+        return request;
+    }
+
+    public RequestRegistry getRegistry() {
+        return registry;
+    }
+
+    public VehicleList getVehicleList() {
+        return vehicleList;
+    }
+
+    public PackageBST getPackageBST() {
+        return packageBST;
+    }
+
+    public CampusGraph getGraph() {
+        return graph;
+    }
+
+    public AuditLog getAuditLog() {
+        return auditLog;
+    }
+
+    private static class VehicleChoice {
+
+        private final Vehicle vehicle;
+        private final RouteResult route;
+
+        private VehicleChoice(
+                Vehicle vehicle,
+                RouteResult route) {
+
+            this.vehicle = vehicle;
+            this.route = route;
+        }
+    }
 }
